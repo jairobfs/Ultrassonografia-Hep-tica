@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo de Ultrassonografia Hepática</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Subtle Teal -->
+    <!-- Application Structure Plan: A single-page application with a fixed top navigation bar and scrollable content sections. The structure is thematic (Anatomia, Difusas, Focais, Vascular), allowing users to explore topics non-linearly. This is superior to a linear document for self-paced learning and quick reference. Interactions are centered on clicking buttons to reveal detailed information and corresponding visualizations, making the connection between pathology and sonographic findings direct and intuitive. -->
+    <!-- Visualization & Content Choices: 
+        - Normal Anatomy: Goal=Establish Baseline. Method=HTML/CSS diagram + Text. Interaction=None. Justification=Simple, clear reference.
+        - Diffuse Diseases (e.g., Steatosis): Goal=Compare echogenicity. Viz=Bar Chart (Liver vs. Kidney). Interaction=Click pathology button to update chart & text. Justification=Visually quantifies the key diagnostic sign. Library=Chart.js.
+        - Focal Lesions (e.g., Cyst): Goal=Organize lesion characteristics. Viz=Doughnut Chart (Composition). Interaction=Click lesion button to update chart & text. Justification=Provides a quick visual summary of typical features. Library=Chart.js.
+        - All sections use dynamically updated text blocks to provide context and detailed findings, ensuring a tight integration between visuals and information.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfaf6;
+            color: #3f3f46;
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-button.active, .nav-button:hover {
+            border-bottom-color: #14b8a6;
+            color: #0f766e;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .pathology-button {
+            transition: all 0.3s ease;
+        }
+        .pathology-button.active {
+            background-color: #14b8a6;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-10 shadow-sm">
+        <nav class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-xl md:text-2xl font-bold text-teal-700">Ultrassonografia Hepática</h1>
+                <div class="hidden md:flex items-center space-x-8 text-lg">
+                    <button class="nav-button active" data-target="introducao">Início</button>
+                    <button class="nav-button" data-target="anatomia">Anatomia</button>
+                    <button class="nav-button" data-target="difusas">Doenças Difusas</button>
+                    <button class="nav-button" data-target="focais">Lesões Focais</button>
+                    <button class="nav-button" data-target="vascular">Avaliação Vascular</button>
+                </div>
+                <div class="md:hidden">
+                    <select id="mobile-nav" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-teal-500 focus:border-teal-500 block w-full p-2.5">
+                        <option value="introducao" selected>Início</option>
+                        <option value="anatomia">Anatomia</option>
+                        <option value="difusas">Doenças Difusas</option>
+                        <option value="focais">Lesões Focais</option>
+                        <option value="vascular">Avaliação Vascular</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8">
+        <section id="introducao" class="content-section active space-y-6">
+            <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2">Introdução à Ultrassonografia do Fígado</h2>
+            <p class="text-lg leading-relaxed">
+                A ultrassonografia é uma modalidade de imagem fundamental na avaliação do fígado. Por ser não invasiva, de baixo custo e amplamente disponível, é frequentemente o primeiro exame realizado em pacientes com suspeita de doença hepática. Ela fornece informações valiosas sobre a morfologia do órgão, incluindo seu tamanho, contornos e ecotextura, além de permitir a identificação de lesões focais e a avaliação do sistema vascular hepático.
+            </p>
+            <div class="bg-teal-50 border-l-4 border-teal-500 text-teal-800 p-4 rounded-r-lg">
+                <p class="font-semibold">Objetivo deste guia:</p>
+                <p>Este guia interativo foi projetado para apresentar os achados ultrassonográficos característicos das principais doenças hepáticas, de forma organizada e visual, facilitando o aprendizado e a consulta. Navegue pelas seções para explorar a anatomia normal, as doenças difusas, as lesões focais e a avaliação vascular com Doppler.</p>
+            </div>
+        </section>
+
+        <section id="anatomia" class="content-section space-y-6">
+            <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2">Anatomia Ultrassonográfica Normal</h2>
+            <p class="text-lg leading-relaxed">
+                A compreensão da aparência normal do fígado ao ultrassom é o alicerce para a identificação de patologias. O examinador avalia sistematicamente o parênquima, os vasos e as estruturas adjacentes para construir um diagnóstico preciso.
+            </p>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <h3 class="text-xl font-semibold text-teal-700">Características Normais:</h3>
+                    <ul class="list-disc list-inside space-y-2 text-base">
+                        <li><strong>Ecogenicidade:</strong> O parênquima hepático normal é homogêneo e ligeiramente hiperecogênico (mais brilhante) ou isoecogênico (mesmo brilho) em relação ao córtex do rim direito.</li>
+                        <li><strong>Contornos:</strong> As margens do fígado devem ser lisas e bem definidas.</li>
+                        <li><strong>Vasos:</strong> As veias portais têm paredes hiperecogênicas (brilhantes), enquanto as veias hepáticas têm paredes finas, quase imperceptíveis.</li>
+                        <li><strong>Tamanho:</strong> O comprimento do lobo direito no eixo longitudinal não deve exceder 15-17 cm.</li>
+                    </ul>
+                </div>
+                 <div class="bg-gray-100 p-4 rounded-lg flex flex-col items-center justify-center h-64 border-2 border-gray-200">
+                    <p class="text-center font-medium text-gray-600 mb-4">Diagrama Simplificado do Fígado</p>
+                    <div class="relative w-48 h-32 bg-rose-200 rounded-tr-full rounded-tl-full flex items-center justify-center text-rose-800 font-bold">
+                        FÍGADO
+                        <div class="absolute bottom-2 left-2 w-16 h-8 bg-green-300 rounded-full flex items-center justify-center text-xs text-green-800">Vesícula</div>
+                    </div>
+                    <div class="mt-2 w-24 h-12 bg-purple-200 rounded-lg flex items-center justify-center text-purple-800 font-bold text-sm">Rim Direito</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="difusas" class="content-section space-y-6">
+            <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2">Doenças Hepáticas Difusas</h2>
+            <p class="text-lg leading-relaxed">
+                As doenças difusas afetam o parênquima hepático de forma generalizada, alterando sua ecotextura e, por vezes, seu tamanho e contornos. A comparação da ecogenicidade do fígado com o rim direito é um passo crucial no diagnóstico. Selecione uma patologia para visualizar seus achados típicos.
+            </p>
+            <div id="difusas-selector" class="flex flex-wrap gap-2 md:gap-4 justify-center mb-6">
+                <button class="pathology-button active bg-white shadow hover:bg-teal-100 text-teal-800 font-semibold py-2 px-4 border border-teal-200 rounded-lg" data-pathology="steatose">Esteatose (Gordura no Fígado)</button>
+                <button class="pathology-button bg-white shadow hover:bg-teal-100 text-teal-800 font-semibold py-2 px-4 border border-teal-200 rounded-lg" data-pathology="cirrose">Cirrose</button>
+                <button class="pathology-button bg-white shadow hover:bg-teal-100 text-teal-800 font-semibold py-2 px-4 border border-teal-200 rounded-lg" data-pathology="hepatite">Hepatite Aguda</button>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-center bg-white p-6 rounded-lg shadow-md">
+                <div id="difusas-content" class="space-y-4">
+                </div>
+                <div class="chart-container">
+                    <canvas id="difusas-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="focais" class="content-section space-y-6">
+            <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2">Lesões Hepáticas Focais</h2>
+            <p class="text-lg leading-relaxed">
+                Lesões focais são anormalidades localizadas dentro do parênquima hepático. A ultrassonografia é excelente para detectá-las e, em muitos casos, caracterizá-las como benignas ou suspeitas para malignidade, orientando a investigação. Selecione uma lesão para ver suas características.
+            </p>
+            <div id="focais-selector" class="flex flex-wrap gap-2 md:gap-4 justify-center mb-6">
+                <button class="pathology-button active bg-white shadow hover:bg-teal-100 text-teal-800 font-semibold py-2 px-4 border border-teal-200 rounded-lg" data-pathology="cisto">Cisto Simples</button>
+                <button class="pathology-button bg-white shadow hover:bg-teal-100 text-teal-800 font-semibold py-2 px-4 border border-teal-200 rounded-lg" data-pathology="hemangioma">Hemangioma</button>
+                <button class="pathology-button bg-white shadow hover:bg-teal-100 text-teal-800 font-semibold py-2 px-4 border border-teal-200 rounded-lg" data-pathology="chc">Carcinoma Hepatocelular (CHC)</button>
+                <button class="pathology-button bg-white shadow hover:bg-teal-100 text-teal-800 font-semibold py-2 px-4 border border-teal-200 rounded-lg" data-pathology="metastase">Metástase</button>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-center bg-white p-6 rounded-lg shadow-md">
+                <div id="focais-content" class="space-y-4">
+                </div>
+                <div class="chart-container">
+                    <canvas id="focais-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="vascular" class="content-section space-y-6">
+            <h2 class="text-3xl font-bold text-teal-800 border-b-2 border-teal-200 pb-2">Avaliação Vascular com Doppler</h2>
+             <p class="text-lg leading-relaxed">
+                O Doppler colorido e espectral é uma ferramenta essencial na ultrassonografia hepática, permitindo a avaliação não invasiva do fluxo sanguíneo nos vasos hepáticos. É crucial para o diagnóstico de condições como hipertensão portal, trombose da veia porta e na avaliação de shunts e transplantes hepáticos.
+            </p>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <h3 class="text-xl font-semibold text-teal-700">Principais Aplicações:</h3>
+                    <ul class="list-disc list-inside space-y-2 text-base">
+                        <li><strong>Direção do Fluxo:</strong> O fluxo normal na veia porta é hepatopetal (em direção ao fígado). Na hipertensão portal, o fluxo pode se tornar lento, bidirecional ou até mesmo hepatofugal (afastando-se do fígado).</li>
+                        <li><strong>Velocidades:</strong> Medidas de velocidade de pico sistólico e diastólico na artéria hepática e veia porta fornecem dados quantitativos sobre a perfusão.</li>
+                        <li><strong>Índice de Resistividade (IR):</strong> O IR da artéria hepática pode estar alterado em diversas patologias, como rejeição de transplante ou cirrose.</li>
+                        <li><strong>Trombose:</strong> O Doppler é altamente sensível para detectar a ausência de fluxo, indicando trombose, como na Trombose da Veia Porta.</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-100 p-4 rounded-lg flex flex-col items-center justify-center h-64 border-2 border-gray-200 space-y-4">
+                    <p class="text-center font-medium text-gray-600">Fluxo na Veia Porta</p>
+                    <div class="text-center">
+                        <p class="font-semibold text-blue-600">Fluxo Normal (Hepatopetal)</p>
+                        <div class="flex items-center justify-center">
+                            <span class="text-sm">Periferia</span>
+                            <div class="w-24 h-2 bg-blue-500 mx-2 relative">
+                                <div class="absolute top-1/2 left-0 w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-l-8 border-l-blue-500 -translate-y-1/2 translate-x-full animate-pulse"></div>
+                            </div>
+                            <span class="font-bold">Fígado</span>
+                        </div>
+                    </div>
+                     <div class="text-center">
+                        <p class="font-semibold text-red-600">Fluxo Anormal (Hepatofugal)</p>
+                         <div class="flex items-center justify-center">
+                            <span class="text-sm">Periferia</span>
+                            <div class="w-24 h-2 bg-red-500 mx-2 relative">
+                                 <div class="absolute top-1/2 right-0 w-0 h-0 border-t-8 border-t-transparent border-b-8 border-b-transparent border-r-8 border-r-red-500 -translate-y-1/2 -translate-x-full animate-pulse"></div>
+                            </div>
+                            <span class="font-bold">Fígado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <footer class="text-center py-4 mt-8 bg-gray-100 text-sm text-gray-600">
+        <p>Este material tem finalidade educacional. Consulte sempre a literatura médica e a correlação clínica.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dataStore = {
+                difusas: {
+                    steatose: {
+                        title: "Esteatose Hepática",
+                        description: "Acúmulo de gordura (triglicerídeos) nos hepatócitos. É a doença hepática difusa mais comum, frequentemente associada à obesidade, diabetes e etilismo.",
+                        findings: [
+                            "<strong>Aumento da ecogenicidade hepática:</strong> O fígado fica mais 'brilhante' que o córtex renal.",
+                            "<strong>Atenuação do som:</strong> Dificuldade em visualizar as estruturas posteriores do fígado, como o diafragma e os vasos.",
+                            "<strong>Pobre visualização vascular:</strong> As paredes dos vasos intra-hepáticos ficam obscurecidas.",
+                            "Hepatomegalia (aumento do fígado) pode estar presente."
+                        ],
+                        chartData: {
+                            labels: ['Ecogenicidade Fígado', 'Ecogenicidade Rim'],
+                            values: [90, 40],
+                            colors: ['#f59e0b', '#6b7280'],
+                            type: 'bar',
+                            title: 'Comparativo de Ecogenicidade: Esteatose'
+                        }
+                    },
+                    cirrose: {
+                        title: "Cirrose",
+                        description: "Estágio final de diversas doenças hepáticas crônicas, caracterizado por fibrose e formação de nódulos de regeneração, alterando a arquitetura hepática.",
+                        findings: [
+                            "<strong>Ecotextura grosseira e heterogênea.</strong>",
+                            "<strong>Contornos nodulares/irregulares.</strong>",
+                            "<strong>Sinais de hipertensão portal:</strong> ascite, esplenomegalia, recanalização da veia umbilical.",
+                            "Alterações morfológicas: atrofia do lobo direito e hipertrofia do lobo caudado e do lobo esquerdo."
+                        ],
+                        chartData: {
+                            labels: ['Parênquima Normal', 'Fibrose/Nódulos'],
+                            values: [30, 70],
+                            colors: ['#10b981', '#ef4444'],
+                            type: 'pie',
+                            title: 'Alteração Arquitetural na Cirrose'
+                        }
+                    },
+                    hepatite: {
+                        title: "Hepatite Aguda",
+                        description: "Inflamação aguda do fígado, geralmente de causa viral. Os achados ultrassonográficos podem ser sutis ou até mesmo ausentes.",
+                        findings: [
+                            "<strong>Aspecto em 'céu estrelado':</strong> Parênquima hepático difusamente hipoecoico (escuro), com paredes das veias portais hiperecogênicas (brilhantes), se destacando.",
+                            "<strong>Espessamento da parede da vesícula biliar.</strong>",
+                            "Hepatomegalia discreta.",
+                            "O exame pode ser completamente normal."
+                        ],
+                        chartData: {
+                            labels: ['Ecogenicidade Parênquima', 'Brilho Periportal'],
+                            values: [30, 85],
+                            colors: ['#3b82f6', '#fefce8'],
+                            type: 'bar',
+                            title: 'Aspecto em "Céu Estrelado"'
+                        }
+                    }
+                },
+                focais: {
+                    cisto: {
+                        title: "Cisto Hepático Simples",
+                        description: "Lesão benigna extremamente comum, de conteúdo líquido, revestida por epitélio biliar.",
+                        findings: [
+                            "<strong>Lesão anecoica:</strong> Completamente preta, sem ecos internos.",
+                            "<strong>Formato arredondado ou ovalado.</strong>",
+                            "<strong>Paredes finas e imperceptíveis.</strong>",
+                            "<strong>Reforço acústico posterior:</strong> O som passa facilmente pelo líquido, tornando a área atrás do cisto mais brilhante."
+                        ],
+                        chartData: {
+                            labels: ['Conteúdo Anecoico', 'Reforço Posterior', 'Paredes Finas'],
+                            values: [70, 20, 10],
+                            colors: ['#1f2937', '#e5e7eb', '#9ca3af'],
+                            type: 'doughnut',
+                            title: 'Características do Cisto Simples'
+                        }
+                    },
+                    hemangioma: {
+                        title: "Hemangioma Cavernoso",
+                        description: "O tumor hepático benigno mais comum. Consiste em um emaranhado de vasos sanguíneos de fluxo lento.",
+                        findings: [
+                            "<strong>Nódulo hiperecogênico (brilhante) e homogêneo.</strong>",
+                            "<strong>Bem delimitado, geralmente menor que 3 cm.</strong>",
+                            "Pode apresentar reforço acústico posterior discreto.",
+                            "Ao Doppler colorido, tipicamente não mostra fluxo significativo devido à lentidão da circulação."
+                        ],
+                        chartData: {
+                            labels: ['Componente Hiperecogênico', 'Margens Definidas'],
+                            values: [85, 15],
+                            colors: ['#ec4899', '#fbcfe8'],
+                            type: 'doughnut',
+                            title: 'Características do Hemangioma'
+                        }
+                    },
+                    chc: {
+                        title: "Carcinoma Hepatocelular (CHC)",
+                        description: "Principal tumor primário maligno do fígado, ocorrendo mais frequentemente em pacientes com cirrose.",
+                        findings: [
+                            "<strong>Apresentação variável:</strong> Pode ser hipo, iso ou hiperecogênico.",
+                            "Lesões pequenas (< 3 cm) são frequentemente hipoecoicas.",
+                            "<strong>'Halo' hipoecoico</strong> pode estar presente.",
+                            "<strong>Padrão vascular caótico</strong> ao Doppler, com neovascularização arterial."
+                        ],
+                        chartData: {
+                            labels: ['Hipoecoico', 'Isoecoico', 'Hiperecoico', 'Padrão Misto'],
+                            values: [40, 20, 15, 25],
+                            colors: ['#4f46e5', '#a78bfa', '#ddd6fe', '#8b5cf6'],
+                            type: 'pie',
+                            title: 'Padrões de Ecogenicidade do CHC'
+                        }
+                    },
+                    metastase: {
+                        title: "Metástase Hepática",
+                        description: "Tumores secundários, originados de outros sítios primários (ex: cólon, pulmão, mama). São as neoplasias malignas mais comuns no fígado.",
+                        findings: [
+                            "<strong>Aparência extremamente variável.</strong>",
+                            "Podem ser múltiplas, hipo ou hiperecogênicas.",
+                            "<strong>Lesões em 'alvo' ou 'olho de boi'</strong> (centro ecogênico e halo hipoecoico) são sugestivas, especialmente de adenocarcinoma.",
+                            "Metástases calcificadas (ex: tumor mucinoso) são muito hiperecogênicas com sombra acústica."
+                        ],
+                        chartData: {
+                            labels: ['Múltiplas Lesões', 'Lesão em "Alvo"', 'Variedade de Padrões'],
+                            values: [50, 30, 20],
+                            colors: ['#d97706', '#f59e0b', '#fcd34d'],
+                            type: 'doughnut',
+                            title: 'Apresentações Comuns de Metástases'
+                        }
+                    }
+                }
+            };
+            
+            let difusasChart, focaisChart;
+
+            function updateContent(section, pathologyKey) {
+                const data = dataStore[section][pathologyKey];
+                const contentDiv = document.getElementById(`${section}-content`);
+                
+                let findingsHtml = data.findings.map(item => `<li class="flex items-start"><span class="text-teal-500 mr-2 mt-1">&#10003;</span><span>${item}</span></li>`).join('');
+
+                contentDiv.innerHTML = `
+                    <h3 class="text-2xl font-bold text-teal-700">${data.title}</h3>
+                    <p class="text-base">${data.description}</p>
+                    <h4 class="text-lg font-semibold text-gray-700 pt-2">Achados Ultrassonográficos Típicos:</h4>
+                    <ul class="space-y-2">${findingsHtml}</ul>
+                `;
+            }
+
+            function createOrUpdateChart(chartInstance, canvasId, chartData) {
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                if (chartInstance) {
+                    chartInstance.destroy();
+                }
+                return new Chart(ctx, {
+                    type: chartData.type,
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: 'Proporção',
+                            data: chartData.values,
+                            backgroundColor: chartData.colors,
+                            borderColor: '#ffffff',
+                            borderWidth: chartData.type === 'bar' ? 0 : 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 20,
+                                    padding: 20
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: chartData.title,
+                                font: {
+                                    size: 16
+                                },
+                                padding: {
+                                    top: 10,
+                                    bottom: 10
+                                }
+                            }
+                        },
+                        scales: chartData.type === 'bar' ? {
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: 100
+                            }
+                        } : {}
+                    }
+                });
+            }
+
+            function handleSection(sectionId) {
+                const selector = document.getElementById(`${sectionId}-selector`);
+                if (!selector) return;
+
+                selector.addEventListener('click', function(e) {
+                    if (e.target.tagName === 'BUTTON') {
+                        const pathologyKey = e.target.dataset.pathology;
+                        
+                        selector.querySelectorAll('.pathology-button').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        
+                        updateContent(sectionId, pathologyKey);
+                        const chartData = dataStore[sectionId][pathologyKey].chartData;
+                        
+                        if (sectionId === 'difusas') {
+                            difusasChart = createOrUpdateChart(difusasChart, 'difusas-chart', chartData);
+                        } else if (sectionId === 'focais') {
+                            focaisChart = createOrUpdateChart(focaisChart, 'focais-chart', chartData);
+                        }
+                    }
+                });
+                selector.querySelector('.pathology-button.active').click();
+            }
+
+            const navButtons = document.querySelectorAll('.nav-button');
+            const mobileNav = document.getElementById('mobile-nav');
+            const sections = document.querySelectorAll('.content-section');
+
+            function switchTab(targetId) {
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === targetId) {
+                        section.classList.add('active');
+                    }
+                });
+
+                navButtons.forEach(button => {
+                    button.classList.remove('active');
+                    if (button.dataset.target === targetId) {
+                        button.classList.add('active');
+                    }
+                });
+
+                mobileNav.value = targetId;
+            }
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    switchTab(button.dataset.target);
+                });
+            });
+
+            mobileNav.addEventListener('change', () => {
+                switchTab(mobileNav.value);
+            });
+
+            handleSection('difusas');
+            handleSection('focais');
+        });
+    </script>
+</body>
+</html>
